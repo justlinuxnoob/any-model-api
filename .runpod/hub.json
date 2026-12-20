@@ -17,28 +17,30 @@
     ],
     "presets": [
       {
-        "name": "Qwen3 8B (small, fast, 24-48 GB GPU)",
+        "name": "Qwen3 8B (small, fast, 48 GB GPU)",
         "defaults": {
           "MODEL_NAME": "Qwen/Qwen3-8B",
           "MAX_MODEL_LEN": "32768",
-          "TOOL_CALL_PARSER": "hermes"
+          "TOOL_CALL_PARSER": "hermes",
+          "REASONING_PARSER": "qwen3"
         }
       },
       {
-        "name": "Qwen3 8B abliterated (uncensored, 24-48 GB GPU, needs HF token)",
+        "name": "Qwen3 8B abliterated (uncensored, 48 GB GPU, needs HF token)",
         "defaults": {
           "MODEL_NAME": "huihui-ai/Qwen3-8B-abliterated",
           "MAX_MODEL_LEN": "32768",
-          "TOOL_CALL_PARSER": "hermes"
+          "TOOL_CALL_PARSER": "hermes",
+          "REASONING_PARSER": "qwen3"
         }
       },
       {
         "name": "Qwen3 32B AWQ (smarter, 48 GB GPU)",
         "defaults": {
           "MODEL_NAME": "Qwen/Qwen3-32B-AWQ",
-          "QUANTIZATION": "awq",
           "MAX_MODEL_LEN": "32768",
-          "TOOL_CALL_PARSER": "hermes"
+          "TOOL_CALL_PARSER": "hermes",
+          "REASONING_PARSER": "qwen3"
         }
       }
     ],
@@ -66,7 +68,7 @@
         "input": {
           "name": "Max conversation length (tokens)",
           "type": "string",
-          "description": "How much text the model can hold at once. Lower it if the worker crashes with an out-of-memory error. 32768 is a good start for coding.",
+          "description": "How much text the model can hold at once. 32768 is a good start for coding. Lower it (e.g. 16384) if the worker crashes with an out-of-memory error.",
           "default": "32768"
         }
       },
@@ -95,7 +97,7 @@
         "input": {
           "name": "Quantization",
           "type": "string",
-          "description": "Only set this if the model name says AWQ, GPTQ or FP8. Otherwise leave it on None.",
+          "description": "Leave on None. vLLM reads AWQ, GPTQ and FP8 from the model's own files. Only pick one if the worker log says the quantization is missing (e.g. for bitsandbytes).",
           "options": [
             {
               "label": "None",
@@ -150,9 +152,8 @@
         "input": {
           "name": "Reasoning parser",
           "type": "string",
-          "description": "Optional. Separates a thinking model's reasoning from its answer (e.g. qwen3, deepseek_r1).",
-          "default": "",
-          "advanced": true
+          "description": "For thinking models. Keeps the model's thinking out of the answer, so OpenCode only shows the reply. qwen3 for Qwen3 models (the presets set it), deepseek_r1 for DeepSeek-R1 style models. Leave empty for normal models.",
+          "default": ""
         }
       },
       {
