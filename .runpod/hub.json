@@ -1,0 +1,181 @@
+{
+  "title": "Any Model API",
+  "description": "Run almost any open model from Hugging Face as your own private, OpenAI-compatible API, ready for OpenCode, Cursor or Cline. Paste a model name, deploy, done. No powerful PC needed.",
+  "type": "serverless",
+  "category": "language",
+  "config": {
+    "runsOn": "GPU",
+    "containerDiskInGb": 200,
+    "gpuCount": 1,
+    "gpuIds": "ADA_48_PRO,AMPERE_48,ADA_80_PRO,AMPERE_80",
+    "allowedCudaVersions": [
+      "13.0",
+      "13.1",
+      "13.2",
+      "13.3",
+      "13.4"
+    ],
+    "presets": [
+      {
+        "name": "Qwen3 8B (small, fast, 24-48 GB GPU)",
+        "defaults": {
+          "MODEL_NAME": "Qwen/Qwen3-8B",
+          "MAX_MODEL_LEN": "32768",
+          "TOOL_CALL_PARSER": "hermes"
+        }
+      },
+      {
+        "name": "Qwen3 8B abliterated (uncensored, 24-48 GB GPU, needs HF token)",
+        "defaults": {
+          "MODEL_NAME": "huihui-ai/Qwen3-8B-abliterated",
+          "MAX_MODEL_LEN": "32768",
+          "TOOL_CALL_PARSER": "hermes"
+        }
+      },
+      {
+        "name": "Qwen3 32B AWQ (smarter, 48 GB GPU)",
+        "defaults": {
+          "MODEL_NAME": "Qwen/Qwen3-32B-AWQ",
+          "QUANTIZATION": "awq",
+          "MAX_MODEL_LEN": "32768",
+          "TOOL_CALL_PARSER": "hermes"
+        }
+      }
+    ],
+    "env": [
+      {
+        "key": "MODEL_NAME",
+        "input": {
+          "name": "Model",
+          "type": "huggingface",
+          "description": "The Hugging Face model to run, e.g. Qwen/Qwen3-8B. Not sure which settings it needs? Use SETUP_PROMPT.md from the GitHub repo.",
+          "required": true
+        }
+      },
+      {
+        "key": "OPENAI_SERVED_MODEL_NAME_OVERRIDE",
+        "input": {
+          "name": "Short model name",
+          "type": "string",
+          "description": "The simple name you type in OpenCode or your code. Keep it as my-model unless you know why to change it.",
+          "default": "my-model"
+        }
+      },
+      {
+        "key": "MAX_MODEL_LEN",
+        "input": {
+          "name": "Max conversation length (tokens)",
+          "type": "string",
+          "description": "How much text the model can hold at once. Lower it if the worker crashes with an out-of-memory error. 32768 is a good start for coding.",
+          "default": "32768"
+        }
+      },
+      {
+        "key": "ENABLE_AUTO_TOOL_CHOICE",
+        "input": {
+          "name": "Tool calling (needed for OpenCode)",
+          "description": "Lets the model use tools like editing files. Keep this on for OpenCode, Cursor and Cline.",
+          "type": "boolean",
+          "default": true,
+          "trueValue": "true",
+          "falseValue": "false"
+        }
+      },
+      {
+        "key": "TOOL_CALL_PARSER",
+        "input": {
+          "name": "Tool call format",
+          "type": "string",
+          "description": "Depends on the model family. hermes works for Qwen-based models (most abliterated models). Others: mistral, llama3_json, pythonic. The setup prompt tells you which one.",
+          "default": "hermes"
+        }
+      },
+      {
+        "key": "QUANTIZATION",
+        "input": {
+          "name": "Quantization",
+          "type": "string",
+          "description": "Only set this if the model name says AWQ, GPTQ or FP8. Otherwise leave it on None.",
+          "options": [
+            {
+              "label": "None",
+              "value": "None"
+            },
+            {
+              "label": "AWQ",
+              "value": "awq"
+            },
+            {
+              "label": "GPTQ",
+              "value": "gptq"
+            },
+            {
+              "label": "FP8",
+              "value": "fp8"
+            },
+            {
+              "label": "bitsandbytes",
+              "value": "bitsandbytes"
+            }
+          ],
+          "default": "None"
+        }
+      },
+      {
+        "key": "GPU_MEMORY_UTILIZATION",
+        "input": {
+          "name": "GPU memory to use",
+          "type": "number",
+          "description": "Share of GPU memory vLLM may use.",
+          "default": 0.95,
+          "min": 0.5,
+          "max": 0.99,
+          "advanced": true
+        }
+      },
+      {
+        "key": "TENSOR_PARALLEL_SIZE",
+        "input": {
+          "name": "GPUs to split the model across",
+          "type": "number",
+          "description": "Must match the number of GPUs per worker you pick. Only change this for big models.",
+          "default": 1,
+          "min": 1,
+          "max": 8,
+          "advanced": true
+        }
+      },
+      {
+        "key": "REASONING_PARSER",
+        "input": {
+          "name": "Reasoning parser",
+          "type": "string",
+          "description": "Optional. Separates a thinking model's reasoning from its answer (e.g. qwen3, deepseek_r1).",
+          "default": "",
+          "advanced": true
+        }
+      },
+      {
+        "key": "TRUST_REMOTE_CODE",
+        "input": {
+          "name": "Trust remote code",
+          "description": "Only turn on if the model's page says it needs it. It runs code from the model's repo.",
+          "advanced": true,
+          "type": "boolean",
+          "default": false,
+          "trueValue": "true",
+          "falseValue": "false"
+        }
+      },
+      {
+        "key": "HF_TOKEN",
+        "input": {
+          "name": "Hugging Face token",
+          "type": "string",
+          "description": "Only needed for gated models (ones you must accept a licence for on Hugging Face).",
+          "advanced": true
+        }
+      }
+    ]
+  }
+}
